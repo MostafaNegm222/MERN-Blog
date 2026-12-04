@@ -4,6 +4,8 @@
 
 A social media web app built with the MERN stack. Users sign up with a profile picture, log in, post text and images to a shared feed, like posts, add or remove friends, and visit profile pages. The interface has a light and dark theme.
 
+> The branch `legacy-code` (tag `v1-before-security-fixes`) keeps the intentionally simpler original version of this app, from before the security fixes, for teaching.
+
 ## 2. Technologies and Versions
 
 - **Client (`client/`)**: React ^18.2.0 (react-scripts 5.0.1), Material UI ^5.15.15 with @emotion/react ^11.11.4 and @emotion/styled ^11.11.5, Redux Toolkit ^2.2.3 with react-redux ^9.1.0 and redux-persist ^6.0.0, React Router ^6.22.3, Formik ^2.4.5 with Yup ^1.4.0, react-dropzone ^14.2.3

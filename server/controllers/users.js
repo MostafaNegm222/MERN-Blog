@@ -34,8 +34,19 @@ export const getUserFriends = async (req, res) => {
 export const addRemoveFriend = async (req, res) => {
   try {
     const { id, friendId } = req.params;
+    if (String(req.user.id) !== id) {
+      return res
+        .status(403)
+        .json({ message: "You can only change your own friends." });
+    }
+    if (id === friendId) {
+      return res.status(400).json({ message: "You cannot add yourself." });
+    }
     const user = await User.findById(id);
     const friend = await User.findById(friendId);
+    if (!user || !friend) {
+      return res.status(404).json({ message: "User not found" });
+    }
 
     if (user.friends.includes(friendId)) {
       user.friends = user.friends.filter((id) => id !== friendId);

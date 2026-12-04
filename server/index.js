@@ -8,6 +8,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import  Path  from "path";
 import { fileURLToPath } from "url";
+import crypto from "crypto";
 import path from "path";
 import { register } from "./controllers/auth.js";
 import { createPost } from "./controllers/posts.js";                        
@@ -29,7 +30,7 @@ app.use(helmet.crossOriginResourcePolicy({policy:"cross-origin"}));
 app.use (morgan("common"));
 app.use(bodyParser.json({limit : "30mb" , extended : true }));    
 app.use(bodyParser.urlencoded({limit : "30mb" , extended : true}));
-app.use(cors());
+app.use(cors(process.env.CLIENT_URL ? { origin: process.env.CLIENT_URL } : undefined));
 app.use("/assets" , express.static(path.join(__dirname,"public/assets")));
  
 
@@ -39,11 +40,22 @@ const storage = multer.diskStorage({
         cb(null,"public/assets")
     },
     filename : function (req,file,cb) {
-        cb(null,file.originalname)
+        // random name: never trust or reuse the client's file name
+        const ext = path.extname(file.originalname).toLowerCase();
+        cb(null, `${crypto.randomUUID()}${ext}`)
     }
 });
 
-const upload =multer({storage})
+const ALLOWED_IMAGES = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
+const upload = multer({
+    storage,
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        const ok = file.mimetype.startsWith("image/") &&
+            ALLOWED_IMAGES.includes(path.extname(file.originalname).toLowerCase());
+        cb(ok ? null : new Error("Only image files are allowed"), ok);
+    },
+})
 
 
 app.post("/auth/register" , upload.single('picture'), register)

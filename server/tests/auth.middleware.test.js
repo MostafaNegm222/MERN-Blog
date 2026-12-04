@@ -36,7 +36,7 @@ describe("verifyToken", () => {
     const res = makeRes();
     const next = jest.fn();
     await verifyToken({ header: header(`Bearer ${token}`) }, res, next);
-    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.status).toHaveBeenCalledWith(401);
     expect(next).not.toHaveBeenCalled();
   });
 });
